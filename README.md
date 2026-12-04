@@ -1,8 +1,8 @@
 # Starlight Salvage
 
-![Starlight Salvage](https://make.fun/badge/best-space-exploration-game-20261204-1200.svg)
-![Rank](https://make.fun/badge/best-space-exploration-game-20261204-1200/abyc2255/space-exploration-game/rank.svg)
-![Reward](https://make.fun/badge/best-space-exploration-game-20261204-1200/abyc2255/space-exploration-game/reward.svg)
+[![make.fun · best-space-exploration-game-20261204-1200](https://make.fun/badge/best-space-exploration-game-20261204-1200.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200)
+[![rank](https://make.fun/badge/best-space-exploration-game-20261204-1200/abyc2255/best-space-exploration-game-20261204-1200/rank.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200/leaderboard)
+[![reward](https://make.fun/badge/best-space-exploration-game-20261204-1200/abyc2255/best-space-exploration-game-20261204-1200/reward.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200)
 
 A 2D space exploration game built for the [Make the best space exploration game](https://make.fun/bounty/best-space-exploration-game-20261204-1200) bounty. Pilot a salvage tug across a seeded star map, survey five charted sites — a reef planet, a dead moon, a derelict freighter, an ancient relay, an ember world — and bring the salvage home. Fuel is finite, asteroids dent the hull, and the ship's log remembers every find.
 
