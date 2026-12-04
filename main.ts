@@ -7,7 +7,7 @@
 // The program runs twice in the grader and both runs must write the same
 // bytes; everything here is deterministic given the repository files.
 
-import { cpSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, DossierError, type DossierCaps } from './vendor/makefun-game.ts';
@@ -52,15 +52,27 @@ function writeDossier() {
 copyEntry();
 writeDossier();
 
-// Local sanity check: confirm the dossier landed and names this schema.
+// Local sanity check: confirm the dossier landed, names this schema, stays
+// under the scorer's 1.5 MiB cap, and the output holds the game and its
+// screenshots. This only reads and logs; it never changes /output, so the
+// grader's two runs still write identical bytes.
 if (process.exitCode !== 1) {
   const dossierPath = join(out, 'dossier.json');
   const bytes = statSync(dossierPath).size;
-  const head = readFileSync(dossierPath, 'utf8').slice(0, 200);
-  if (!head.includes('makefun/dossier/v1')) {
-    console.error('main.ts: dossier.json does not carry the makefun/dossier/v1 schema');
+  // The schema marker sits after the base64 images, so read the whole file.
+  const text = readFileSync(dossierPath, 'utf8');
+  const problems = [];
+  if (!text.includes('makefun/dossier/v1')) problems.push('dossier.json does not carry the makefun/dossier/v1 schema');
+  if (bytes > 1572864) problems.push(`dossier.json is ${bytes.toLocaleString('en-US')} bytes (max 1,572,864)`);
+  if (!existsSync(join(out, 'game', 'index.html'))) problems.push('game/index.html missing from output');
+  const shotCount = existsSync(join(out, 'screenshots'))
+    ? readdirSync(join(out, 'screenshots')).filter((n) => !n.startsWith('.')).length
+    : 0;
+  if (shotCount < 3 || shotCount > 4) problems.push(`screenshots/ holds ${shotCount} images (need 3 or 4)`);
+  if (problems.length > 0) {
+    for (const p of problems) console.error(`main.ts: ${p}`);
     process.exitCode = 1;
   } else {
-    console.log(`main.ts: wrote dossier.json (${bytes.toLocaleString('en-US')} bytes)`);
+    console.log(`main.ts: wrote dossier.json (${bytes.toLocaleString('en-US')} bytes) with ${shotCount} screenshots`);
   }
 }

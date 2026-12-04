@@ -310,6 +310,18 @@ function drawCompass(ctx, world) {
   ctx.fillText(`${target.kind === 'home' ? '◈ RETURN HOME' : '◆ ' + target.name.toUpperCase()}  ·  ${dist} km`, cx, top + 44);
 }
 
+/** Wrap one log line to the panel width; returns the wrapped lines. */
+function wrapLogLine(ctx, text, maxWidth) {
+  const words = text.split(' ');
+  const lines = [''];
+  for (const word of words) {
+    const trial = lines[lines.length - 1] === '' ? word : `${lines[lines.length - 1]} ${word}`;
+    if (ctx.measureText(trial).width <= maxWidth) lines[lines.length - 1] = trial;
+    else lines.push(word);
+  }
+  return lines;
+}
+
 function drawHud(ctx, world) {
   const ship = world.ship;
   // Left cluster: fuel, hull, salvage, sites.
@@ -335,10 +347,15 @@ function drawHud(ctx, world) {
 
   drawCompass(ctx, world);
 
-  // Ship log, bottom right.
-  const lines = world.log.slice(-4);
+  // Ship log, bottom right. Long entries wrap onto a second line.
   const lw = 420;
-  const lh = 30 + lines.length * 17;
+  const logLines = [];
+  ctx.font = '12px monospace';
+  for (const entry of world.log.slice(-4)) {
+    const t = `${Math.floor(entry.t / 60)}:${String(Math.floor(entry.t % 60)).padStart(2, '0')}`;
+    logLines.push(...wrapLogLine(ctx, `${t}  ${entry.text}`, lw - 24));
+  }
+  const lh = 30 + logLines.length * 17;
   const lx = VIEW_W - lw - 12;
   const ly = VIEW_H - lh - 12;
   ctx.fillStyle = COLORS.hudPanel;
@@ -353,9 +370,8 @@ function drawHud(ctx, world) {
   ctx.fillText('SHIP LOG', lx + 12, ly + 18);
   ctx.fillStyle = COLORS.hudText;
   ctx.font = '12px monospace';
-  lines.forEach((entry, i) => {
-    const t = `${Math.floor(entry.t / 60)}:${String(Math.floor(entry.t % 60)).padStart(2, '0')}`;
-    ctx.fillText(`${t}  ${entry.text}`, lx + 12, ly + 38 + i * 17, lw - 24);
+  logLines.forEach((line, i) => {
+    ctx.fillText(line, lx + 12, ly + 38 + i * 17);
   });
 
   // Bottom-left hints.
